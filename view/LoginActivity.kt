@@ -22,12 +22,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mindspaceindividual.model.UserModel
 import com.example.mindspaceindividual.repo.UserRepo
 import com.example.mindspaceindividual.viewmodel.UserViewModel
-
+import com.example.mindspaceindividual.repo.UserRepoImpl
+import com.google.firebase.auth.FirebaseAuth
 private val Green = Color(0xFF45695A)
 private val PageBg = Color(0xFFDDE5DD)
 private val CardBg = Color(0xFFFAF9F7)
@@ -89,7 +91,6 @@ fun LoginScreen(viewModel: UserViewModel) {
 
             Spacer(Modifier.height(24.dp))
 
-
             Text(
                 text = "Email",
                 color = TextDark,
@@ -119,7 +120,6 @@ fun LoginScreen(viewModel: UserViewModel) {
             )
 
             Spacer(Modifier.height(16.dp))
-
 
             Text(
                 text = "Password",
@@ -196,15 +196,30 @@ fun LoginScreen(viewModel: UserViewModel) {
                                 Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
 
                                 if (success) {
+                                    val uid = FirebaseAuth.getInstance().currentUser?.uid
+                                        ?: return@login
+                                    isLoading = true
 
-                                    context.startActivity(
-                                        Intent(
-                                            context,
-                                            MainActivity::class.java
-                                        )
-                                    )
+                                    UserRepoImpl().getUserById(uid) { user, found, _ ->
+                                        isLoading = false
 
-                                    (context as? ComponentActivity)?.finish()
+                                        when {
+                                            !found || user == null -> {
+                                                FirebaseAuth.getInstance().signOut()
+                                                Toast.makeText(context, "Could not load your account", Toast.LENGTH_SHORT).show()
+                                            }
+
+                                            user.role == "admin" -> {
+                                                FirebaseAuth.getInstance().signOut()
+                                                Toast.makeText(context, "Admin dashboard coming soon", Toast.LENGTH_LONG).show()
+                                            }
+
+                                            else -> {
+                                                context.startActivity(Intent(context, UserDashboardActivity::class.java))
+                                                (context as? ComponentActivity)?.finish()
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -249,7 +264,6 @@ fun LoginScreen(viewModel: UserViewModel) {
 
             Spacer(Modifier.height(10.dp))
 
-
             Text(
                 text = "Back to home",
                 fontSize = 12.sp,
@@ -266,7 +280,7 @@ fun LoginScreen(viewModel: UserViewModel) {
     }
 }
 
-@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Preview(showBackground = true)
 @Composable
 fun LoginScreenPreview() {
     MaterialTheme {
