@@ -175,7 +175,7 @@ fun SignupScreen(viewModel: UserViewModel) {
 
                     Spacer(modifier = Modifier.height(12.dp))
 
-                    // Terms & Conditions checkbox
+
                     Row(verticalAlignment = Alignment.CenterVertically) {
 
                         Checkbox(
