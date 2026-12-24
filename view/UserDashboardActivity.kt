@@ -141,10 +141,11 @@ fun DashboardScreen(name: String, role: String, created: String) {
                 pair.forEach { (icon, title, subtitle) ->
                     Card(
                         onClick = {
-                            if (title == "Daily Journal") {
-                                context.startActivity(Intent(context, JournalActivity::class.java))
-                            } else {
-                                Toast.makeText(context, "$title coming soon", Toast.LENGTH_SHORT).show()
+                            when (title) {
+                                "Daily Journal" -> context.startActivity(Intent(context, JournalActivity::class.java))
+                                "Habit Tracker" -> context.startActivity(Intent(context, HabitActivity::class.java))
+                                "Water Tracker" -> context.startActivity(Intent(context, WaterActivity::class.java))
+                                else -> Toast.makeText(context, "$title coming soon", Toast.LENGTH_SHORT).show()
                             }
                         },
                         modifier = Modifier
